@@ -64,6 +64,11 @@ const searchInput = ref<HTMLInputElement>()
 const searchControl = ref<HTMLElement>()
 const searchWidth = ref(390)
 const refuelingControlsMenu = ref<HTMLElement>()
+const vehicleRequiredHint = ref(false)
+
+watch(() => vehicles.value.length, (count) => {
+  if (count) vehicleRequiredHint.value = false
+})
 
 function closeRefuelingControlsOnOutsideClick(event: MouseEvent) {
   if (refuelingControlsOpen.value && event.target instanceof Node && !refuelingControlsMenu.value?.contains(event.target)) {
@@ -103,6 +108,14 @@ const searchModel = computed({
 })
 const availableCategories = computed(() => [...categories.value]
   .sort((left, right) => left.name.localeCompare(right.name, 'ru', { sensitivity: 'base' })))
+
+function openRefuelingCreate() {
+  if (!vehicles.value.length) {
+    vehicleRequiredHint.value = true
+    return
+  }
+  openModal('refueling')
+}
 
 function openStationCreate() {
   prepareCreateStation()
@@ -150,9 +163,14 @@ function openStationEdit(station: Parameters<typeof startEditStation>[0]) {
     <div class="section-heading">
       <div class="finance-heading-main"><h2>Заправки</h2></div>
       <div class="finance-heading-actions">
-        <span class="action-tooltip" :title="vehicles.length ? 'Добавить новую заправку' : 'Сначала добавьте транспорт'">
-          <button class="primary-button dashboard-add-button" :style="searchOpen ? { transform: `translateX(-${searchWidth - 40}px)` } : undefined" title="Добавить заправку" :disabled="!vehicles.length" @click="openModal('refueling')"><Plus :size="18" /></button>
-        </span>
+        <button
+          class="primary-button dashboard-add-button"
+          :style="searchOpen ? { transform: `translateX(-${searchWidth - 40}px)` } : undefined"
+          type="button"
+          title="Добавить заправку"
+          aria-label="Добавить заправку"
+          @click="openRefuelingCreate"
+        ><Plus :size="18" /></button>
         <div v-if="refuelingVisibility.search" ref="searchControl" class="refueling-search-control" :class="{ 'search-open': searchOpen }">
           <div v-if="searchOpen" class="search-field transaction-search" :style="{ width: `${searchWidth}px` }">
             <Search :size="18" />
@@ -178,6 +196,12 @@ function openStationEdit(station: Parameters<typeof startEditStation>[0]) {
           />
         </div>
       </div>
+    </div>
+
+    <div role="status">
+      <p v-if="vehicleRequiredHint" class="form-error">
+        Чтобы добавить заправку, сначала создайте автомобиль через кнопку «Добавить транспорт».
+      </p>
     </div>
 
     <RefuelingBulkActions

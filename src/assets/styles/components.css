@@ -482,6 +482,9 @@ td .icon-button { width: 32px; height: 32px; }
 [data-theme="dark"] input:focus,
 [data-theme="dark"] .modal .bank-label-pane { background: #111a17; border-color: var(--line); }
 [data-theme="dark"] .bank-label-pane label { color: var(--muted); }
+#refueling-form select { color-scheme: light; }
+[data-theme="dark"] #refueling-form select { color-scheme: dark; }
+#refueling-form select option { color: var(--ink); background: var(--surface); }
 [data-theme="dark"] select:focus,
 [data-theme="dark"] textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(79, 209, 143, .14); }
 [data-theme="dark"] .icon-button { color: #c4d1cc; background: #151f1c; border-color: #35443f; }

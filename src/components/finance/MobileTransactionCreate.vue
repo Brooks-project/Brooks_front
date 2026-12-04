@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { X } from '@lucide/vue'
+import CategoryPicker from '@/components/finance/CategoryPicker.vue'
 import DecimalInput from '@/components/ui/DecimalInput.vue'
 import type { BankLabel, Category, Section, TransactionDraft, TransactionType } from '@/types/finance'
 
@@ -103,7 +104,7 @@ onBeforeUnmount(() => {
               <label ref="amountField" class="mobile-transaction-amount">Сумма, {{ form.currency }}
                 <DecimalInput :model-value="form.amount" required :min="0.01" select-on-focus group-thousands enter-next @update:model-value="update('amount', $event)" />
               </label>
-              <label>Категория<select :value="form.category ?? ''" @change="update('category', selection($event))"><option value="">Без категории</option><option v-for="category in categories" :key="category.id" :value="category.id">{{ category.name }}</option></select></label>
+              <CategoryPicker :categories="categories" :model-value="form.category" empty-label="Без категории" @update:model-value="update('category', $event)" />
               <label>Банк<select :value="form.bank_label ?? ''" @change="update('bank_label', selection($event))"><option value="">Без банка</option><option v-for="bank in bankLabels" :key="bank.id" :value="bank.id">{{ bank.name }}</option></select></label>
               <label>Дата<input type="date" required :value="form.date" @input="update('date', ($event.target as HTMLInputElement).value)"></label>
               <label v-if="sections.length">Раздел<select :value="form.section ?? ''" @change="update('section', selection($event))"><option value="">Без раздела</option><option v-for="section in sections" :key="section.id" :value="section.id">{{ section.name }}</option></select></label>
@@ -128,9 +129,10 @@ header { flex-shrink: 0; display: flex; align-items: center; justify-content: sp
 h2 { font-size: 20px; }
 form { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .mobile-transaction-fields { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px; }
-fieldset { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: 16px; }
-label { min-width: 0; display: grid; gap: 7px; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+label { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
 input, select, textarea { width: 100%; min-width: 0; min-height: 46px; font-size: 16px; }
+input[type="date"] { box-sizing: border-box; max-width: 100%; }
 .mobile-transaction-amount :deep(input) { min-height: 64px; font-size: 30px; font-weight: 800; }
 .optional { color: var(--muted); font-size: 12px; }
 footer { flex-shrink: 0; padding: 12px 16px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); display: grid; gap: 10px; background: var(--surface); }
