@@ -2,6 +2,8 @@ services:
   frontend:
     build: .
     container_name: brooks_frontend
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "127.0.0.1:8082:80"
     restart: unless-stopped
