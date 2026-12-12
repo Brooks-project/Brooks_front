@@ -6,6 +6,7 @@ import AppLayout from '@/layouts/AppLayout.vue'
 import { navItems } from '@/constants/navigation'
 import DashboardView from '@/views/DashboardView.vue'
 import RefuelingsView from '@/views/RefuelingsView.vue'
+import SavingsView from '@/views/SavingsView.vue'
 import StatisticsView from '@/views/StatisticsView.vue'
 import { useSubmitState } from '@/composables/useSubmitState'
 import { useTheme } from '@/composables/useTheme'
@@ -34,6 +35,8 @@ const dashboardControlsOpen = ref(false)
 const statisticsOpen = ref(false)
 const statisticsMonth = ref(new Date(new Date().getFullYear(), new Date().getMonth(), 1))
 const statisticsRefreshKey = ref(0)
+const savingsRefreshKey = ref(0)
+const savingsLoading = ref(false)
 const statisticsMetric = ref<'income' | 'expense' | 'saving'>('expense')
 const { error, saving, submit: submitState } = useSubmitState((requestError) => requestError instanceof ApiError ? requestError.message : 'Не удалось сохранить данные')
 
@@ -164,6 +167,10 @@ function refreshCurrentView() {
     statisticsRefreshKey.value += 1
     return
   }
+  if (activeView.value === 'savings') {
+    savingsRefreshKey.value += 1
+    return
+  }
   refreshWorkspace()
 }
 
@@ -187,7 +194,7 @@ onMounted(() => {
     :active-view="activeView"
     :dark-theme="isDarkTheme"
     :error="modal ? '' : error"
-    :loading="loading"
+    :loading="activeView === 'savings' ? savingsLoading : loading"
     :mobile-nav-open="mobileNavOpen"
     :statistics-mode="statisticsOpen"
     :statistics-month-label="statisticsMonthLabel"
@@ -206,6 +213,11 @@ onMounted(() => {
   >
     <StatisticsView v-if="statisticsOpen" :initial-metric="statisticsMetric" :month="statisticsMonth" :refresh-key="statisticsRefreshKey" />
     <DashboardView v-else-if="activeView === 'dashboard'" @open-statistics="openStatistics" />
+    <SavingsView
+      v-else-if="activeView === 'savings'"
+      :refresh-key="savingsRefreshKey"
+      @loading="savingsLoading = $event"
+    />
     <RefuelingsView v-else />
   </AppLayout>
 

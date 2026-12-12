@@ -1,6 +1,7 @@
 import { reportServiceUnavailable } from '@/composables/useServiceAvailability'
 
 const API_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || '/api'
+const PIGGYBANK_API_URL = import.meta.env.VITE_PIGGYBANK_API_BASE_URL || '/piggybank'
 const AI_API_URL = import.meta.env.VITE_AI_API_BASE_URL || '/ai'
 
 export type ApiErrorPayload = Record<string, string | string[]>
@@ -61,7 +62,7 @@ export function configureAuthClient(config: AuthClientConfig) {
   authClient = config
 }
 
-async function request<T>(baseUrl: string, path: string, options: RequestInit = {}): Promise<T> {
+async function request<T>(baseUrl: string, path: string, options: RequestInit = {}, reportUnavailable = true): Promise<T> {
   const token = authClient.getToken()
   const headers = new Headers(options.headers)
 
@@ -72,13 +73,13 @@ async function request<T>(baseUrl: string, path: string, options: RequestInit = 
   try {
     response = await fetch(`${baseUrl}${path}`, { ...options, headers })
   } catch (error) {
-    reportServiceUnavailable()
+    if (reportUnavailable) reportServiceUnavailable()
     throw error
   }
   const data = response.status === 204 ? null : await response.json().catch(() => null)
 
   if (!response.ok) {
-    if (response.status >= 500) reportServiceUnavailable(response.status)
+    if (reportUnavailable && response.status >= 500) reportServiceUnavailable(response.status)
     if (response.status === 401) authClient.onUnauthorized()
     const details = data && typeof data === 'object' ? data as ApiErrorPayload : {}
     for (const field of ['password', 'new_password']) {
@@ -107,6 +108,10 @@ export function api<T>(path: string, options: RequestInit = {}) {
 
 export function aiApi<T>(path: string, options: RequestInit = {}) {
   return request<T>(AI_API_URL, path, options)
+}
+
+export function piggybankApi<T>(path: string, options: RequestInit = {}) {
+  return request<T>(PIGGYBANK_API_URL, path, options, false)
 }
 
 export function listResult<T>(data: T[] | { results: T[] }): T[] {
